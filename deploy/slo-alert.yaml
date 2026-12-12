@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: churn-api-slo
+  labels:
+    app: churn-api
+spec:
+  groups:
+    - name: churn-api-slo
+      rules:
+        - record: churn_api:latency_sli:ratio_rate5m
+          expr: |
+            sum(rate(http_request_duration_seconds_bucket{path="/predict",le="0.25"}[5m]))
+            /
+            sum(rate(http_request_duration_seconds_count{path="/predict"}[5m]))
+        - alert: ChurnApiLatencySLOBreach
+          expr: churn_api:latency_sli:ratio_rate5m < 0.95
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Less than 95% of /predict requests finish under 250 ms"
+            description: "Latency SLI is {{ $value | humanizePercentage }} over the last 5 minutes."
