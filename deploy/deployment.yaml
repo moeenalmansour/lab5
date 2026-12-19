@@ -20,7 +20,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/moeenalmansour/lab5:3184867
+          image: ghcr.io/moeenalmansour/lab5:e22441a
           ports:
             - name: http
               containerPort: 8000
